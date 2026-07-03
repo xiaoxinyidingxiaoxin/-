@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>破云·吞海｜双线并行 · 全案件沉浸式探案</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei","微软雅黑",SimHei,system-ui,sans-serif;}
+        :root{
+            --police-bg:#ffffff;
+            --police-main:#f5f7fa;
+            --police-border:#d0d7e2;
+            --police-text:#111827;
+            --police-gray:#6b7280;
+            --police-blue:#0047AB;
+            --police-light:#1967D2;
+            --police-red:#D93025;
+            --police-green:#059669;
+            --police-yellow:#D97706;
+            --police-purple:#7E22CE;
+        }
+        #loginOverlay{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#e8edf5 0%,#d0dae8 50%,#b8c6db 100%);display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity 0.8s ease;}
+        #loginOverlay.hidden{opacity:0;pointer-events:none;}
+        .login-box{background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.6);border-radius:20px;padding:48px 44px;width:420px;max-width:92%;box-shadow:0 20px 60px rgba(0,40,80,0.15);text-align:center;}
+        .login-box .emblem{font-size:52px;display:block;margin-bottom:8px;}
+        .login-box h1{color:var(--police-blue);font-size:22px;font-weight:600;letter-spacing:2px;}
+        .login-box .sub{color:var(--police-gray);font-size:13px;letter-spacing:4px;margin-bottom:28px;}
+        .login-box .input-group{position:relative;margin:14px 0;text-align:left;}
+        .login-box .input-group label{display:block;font-size:12px;color:var(--police-gray);font-weight:500;margin-bottom:4px;}
+        .login-box .input-group input{width:100%;padding:14px 18px;background:#f8fafc;border:1.5px solid var(--police-border);border-radius:10px;color:var(--police-text);font-size:15px;outline:none;transition:all 0.3s;}
+        .login-box .input-group input:focus{border-color:var(--police-blue);background:#fff;box-shadow:0 0 0 4px rgba(0,71,171,0.08);}
+        .login-box .login-btn{width:100%;padding:15px;margin-top:20px;background:var(--police-blue);border:none;border-radius:10px;color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.3s;letter-spacing:2px;box-shadow:0 4px 16px rgba(0,71,171,0.25);}
+        .login-box .login-btn:hover{background:#003380;transform:translateY(-2px);}
+        .login-box .error-msg{color:var(--police-red);font-size:13px;margin-top:12px;min-height:20px;}
+        .login-box .online-status{color:var(--police-gray);font-size:12px;margin-top:20px;opacity:0.6;}
+        .login-box .online-status .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:8px;animation:pulse 2s infinite;}
+        @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+        .login-box .footer-hint{color:var(--police-gray);font-size:11px;margin-top:14px;opacity:0.4;}
+        .login-box .deco-line{width:60px;height:3px;background:linear-gradient(90deg,var(--police-blue),var(--police-light));border-radius:4px;margin:0 auto 20px auto;}
+        body{background:var(--police-bg);color:var(--police-text);padding:0;margin:0;font-size:14px;}
+        .police-header{background:var(--police-blue);border-bottom:3px solid #003380;padding:12px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99;box-shadow:0 2px 6px rgba(0,0,0,0.1);flex-wrap:wrap;gap:8px;}
+        .police-logo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+        .police-logo h1{font-size:19px;color:#fff;font-weight:500;letter-spacing:1px;}
+        .police-logo span{color:#e0eaff;font-size:12px;}
+        .police-status{display:flex;gap:16px;font-size:12px;color:#fff;align-items:center;flex-wrap:wrap;}
+        .status-online{color:#bbf7d0;}.status-secret{color:#fef08a;}
+        .police-container{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 62px);}
+        .police-sidebar{background:var(--police-main);border-right:1px solid var(--police-border);padding:18px 0;overflow-y:auto;}
+        .sidebar-module{margin-bottom:12px;}
+        .sidebar-title{padding:10px 20px;color:var(--police-gray);font-size:12px;font-weight:500;border-bottom:1px solid var(--police-border);margin-bottom:6px;}
+        .sidebar-btn{display:block;width:100%;text-align:left;padding:11px 20px;background:transparent;border:none;color:var(--police-text);cursor:pointer;font-size:13px;transition:all 0.2s ease;}
+        .sidebar-btn:hover{background:#e6f0ff;border-left:4px solid var(--police-blue);color:var(--police-blue);}
+        .sidebar-btn.active{background:#d9e7ff;border-left:4px solid var(--police-blue);color:var(--police-blue);font-weight:bold;}
+        .police-workspace{padding:24px;overflow-y:auto;background:var(--police-bg);}
+        .work-card{background:var(--police-bg);border:1px solid var(--police-border);border-radius:8px;padding:24px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+        .card-title{font-size:17px;color:var(--police-blue);margin-bottom:18px;padding-bottom:10px;border-bottom:1px dashed var(--police-border);display:flex;justify-content:space-between;font-weight:500;flex-wrap:wrap;gap:8px;}
+        .case-archive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+        .archive-item{background:var(--police-bg);border:1px solid var(--police-border);border-radius:6px;padding:16px;cursor:pointer;transition:all 0.25s ease;}
+        .archive-item:hover{border-color:var(--police-blue);transform:translateY(-3px);box-shadow:0 4px 12px rgba(0,71,171,0.12);}
+        .archive-item.unlock{opacity:1;}
+        .archive-item.lock{opacity:0.5;pointer-events:none;background:#f9fafb;}
+        .archive-tag{font-size:11px;padding:3px 8px;border-radius:4px;display:inline-block;margin-bottom:8px;color:#fff;font-weight:500;}
+        .tag-poyun{background:#0047AB;}.tag-tunhai{background:#7E22CE;}
+        .archive-desc{font-size:12px;color:var(--police-gray);margin-top:8px;line-height:1.5;}
+        .search-container{background:#f8fafc;border:2px solid var(--police-border);border-radius:8px;padding:20px;margin:16px 0;}
+        .search-input-group{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+        .search-input-group input{flex:1;min-width:160px;padding:10px 14px;border:1px solid var(--police-border);border-radius:6px;font-size:14px;outline:none;transition:border 0.2s;}
+        .search-input-group input:focus{border-color:var(--police-blue);box-shadow:0 0 0 3px rgba(0,71,171,0.1);}
+        .search-input-group select{padding:10px 14px;border:1px solid var(--police-border);border-radius:6px;font-size:14px;background:#fff;cursor:pointer;}
+        .search-input-group button{padding:10px 24px;background:var(--police-blue);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:500;transition:all 0.2s;}
+        .search-input-group button:hover{background:#003380;}
+        .search-result{background:#fff;border:1px solid var(--police-border);border-radius:6px;padding:16px;margin-top:12px;min-height:60px;}
+        .search-result .found{color:var(--police-green);font-weight:bold;}
+        .search-result .not-found{color:var(--police-red);}
+        .search-result .result-item{border-bottom:1px solid #f0f0f0;padding:10px 0;}
+        .search-result .result-item:last-child{border-bottom:none;}
+        .result-item .tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:bold;margin-right:8px;}
+        .tag-evd{background:#dbeafe;color:#1e40af;}
+        .tag-person{background:#fce7f3;color:#9d174d;}
+        .tag-place{background:#d1fae5;color:#065f46;}
+        .initial-info{background:#f0f4f9;border-left:4px solid var(--police-red);padding:16px;margin:12px 0;border-radius:4px;}
+        .initial-info .label{font-weight:bold;color:var(--police-red);}
+        .initial-info .detail{margin:4px 0 4px 16px;color:var(--police-text);}
+        .progress-bar{background:var(--police-border);border-radius:10px;height:8px;margin:8px 0;overflow:hidden;}
+        .progress-fill{background:var(--police-green);height:100%;border-radius:10px;transition:width 0.5s ease;}
+        .module{display:none;}.module.active{display:block;animation:fadeIn 0.4s ease;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+        ::-webkit-scrollbar{width:7px;height:7px;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px;}::-webkit-scrollbar-track{background:#f5f7fa;}
+        .jump-bar{margin:10px 0;display:flex;flex-wrap:wrap;gap:8px;}
+        .jump-btn{padding:6px 12px;background:#e6f0ff;border:1px solid var(--police-blue);color:var(--police-blue);border-radius:4px;cursor:pointer;font-size:12px;transition:all 0.2s;}
+        .jump-btn:hover{background:var(--police-blue);color:#fff;}
+        .badge-complete{background:var(--police-green);color:white;padding:2px 10px;border-radius:12px;font-size:11px;}
+        .case-open-badge{background:var(--police-blue);color:white;padding:2px 10px;border-radius:12px;font-size:11px;margin-left:8px;}
+        .dialogue-container{background:#f8fafc;border:1px solid var(--police-border);border-radius:8px;padding:16px;margin:12px 0;max-height:400px;overflow-y:auto;}
+        .dialogue-msg{margin:8px 0;padding:10px 14px;border-radius:8px;max-width:85%;}
+        .dialogue-msg.player{background:#dbeafe;margin-left:auto;border-bottom-right-radius:4px;}
+        .dialogue-msg.npc{background:#f3f4f6;margin-right:auto;border-bottom-left-radius:4px;}
+        .dialogue-msg .speaker{font-weight:bold;font-size:12px;color:var(--police-gray);margin-bottom:2px;}
+        .dialogue-msg .text{font-size:14px;line-height:1.7;}
+        .dialogue-msg .evd-ref{font-size:11px;color:var(--police-blue);margin-top:4px;padding:2px 8px;background:rgba(0,71,171,0.08);border-radius:4px;display:inline-block;}
+        .dialogue-input-area{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+        .dialogue-input-area select{flex:1;min-width:150px;padding:10px 14px;border:1px solid var(--police-border);border-radius:6px;font-size:14px;background:#fff;}
+        .dialogue-input-area button{padding:10px 24px;background:var(--police-blue);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:500;transition:all 0.2s;}
+        .dialogue-input-area button:hover{background:#003380;}
+        .dialogue-person-select{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+        .dialogue-person-select .person-btn{padding:6px 16px;border:2px solid var(--police-border);border-radius:20px;background:#fff;cursor:pointer;transition:all 0.2s;font-size:13px;}
+        .dialogue-person-select .person-btn:hover{border-color:var(--police-blue);background:#e6f0ff;}
+        .dialogue-person-select .person-btn.active{border-color:var(--police-blue);background:#dbeafe;font-weight:bold;}
+        .dialogue-hint{font-size:12px;color:var(--police-gray);padding:8px 0;}
+        .quiz-option{display:block;padding:10px 16px;margin:6px 0;border:1px solid var(--police-border);border-radius:6px;cursor:pointer;transition:all 0.2s;background:#fff;}
+        .quiz-option:hover{background:#e6f0ff;border-color:var(--police-blue);}
+        .quiz-option.selected{background:#dbeafe;border-color:var(--police-blue);}
+        .quiz-option.correct{background:#d1fae5;border-color:var(--police-green);}
+        .quiz-option.wrong{background:#fee2e2;border-color:var(--police-red);}
+        .conclusion-box{border:1px solid var(--police-green);background:rgba(5,150,105,0.08);padding:20px;border-radius:6px;margin-top:20px;display:none;}
+        .conclusion-box.show{display:block;}
+        .hint-text{color:var(--police-gray);font-size:13px;margin:8px 0;}
+        .clue-list{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+        .clue-badge{display:inline-block;padding:4px 12px;border-radius:12px;font-size:12px;background:#e5e7eb;color:#374151;}
+        .clue-badge.found{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;}
+        .deduction-hint{background:#fef3c7;border-left:4px solid var(--police-yellow);padding:12px;margin:8px 0;border-radius:4px;font-size:13px;}
+        .deduction-hint .strong{font-weight:bold;color:#92400e;}
+        .user-info{display:flex;align-items:center;gap:12px;color:#fff;font-size:13px;flex-wrap:wrap;}
+        .user-info .avatar{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:16px;}
+        .user-info .logout-btn{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:4px 14px;border-radius:4px;cursor:pointer;font-size:12px;transition:all 0.2s;}
+        .user-info .logout-btn:hover{background:rgba(255,255,255,0.2);}
+        .series-badge{display:inline-block;padding:2px 12px;border-radius:12px;font-size:11px;font-weight:bold;margin-right:6px;}
+        .badge-poyun{background:#dbeafe;color:#0047AB;}
+        .badge-tunhai{background:#ede9fe;color:#7E22CE;}
+        @media (max-width:768px){.police-container{grid-template-columns:1fr;}.police-sidebar{display:flex;flex-wrap:wrap;padding:8px;border-right:none;border-bottom:1px solid var(--police-border);}.sidebar-module{flex:1;min-width:100px;}}
+        @media (max-width:480px){.login-box{padding:32px 20px;}.police-header{padding:10px 16px;}.police-logo h1{font-size:15px;}.police-workspace{padding:12px;}.work-card{padding:16px;}}
+    </style>
+</head>
+<body>
+
+<!-- ===== 登录页面 ===== -->
+<div id="loginOverlay">
+    <div class="login-box">
+        <span class="emblem">🕵️</span>
+        <h1>刑侦综合办案系统</h1>
+        <div class="deco-line"></div>
+        <div class="sub">破云 · 吞海 ｜ 全案件沉浸式探案 ｜ 内网 V2.6</div>
+        <div class="input-group">
+            <label>👤 警号 / 账号</label>
+            <input type="text" id="loginUser" placeholder="请输入警号或用户名" value="刑警">
+        </div>
+        <div class="input-group">
+            <label>🔒 密码</label>
+            <input type="password" id="loginPass" placeholder="请输入密码" onkeydown="if(event.key==='Enter') doLogin()">
+        </div>
+        <button class="login-btn" onclick="doLogin()">🔓 登 录 系 统</button>
+        <div id="loginError" class="error-msg"></div>
+        <div class="online-status">
+            <span class="status-dot"></span> 内网已连接 · 加密通道
+        </div>
+        <div class="footer-hint">默认密码：0626</div>
+    </div>
+</div>
+
+<!-- ===== 主系统 ===== -->
+<div id="mainSystem" style="display:none;">
+<header class="police-header">
+    <div class="police-logo"><h1>公安部刑侦综合办案系统｜内网V2.6</h1><span>破云 · 吞海 全案件</span></div>
+    <div class="police-status">
+        <span class="status-online">● 内网已连接</span>
+        <span class="status-secret">⚠️ 涉密卷宗</span>
+        <span id="globalProgress">进度：0/7 办结</span>
+        <div class="user-info">
+            <span class="avatar">👤</span>
+            <span id="userDisplay">刑警</span>
+            <button class="logout-btn" onclick="doLogout()">退出</button>
+        </div>
+    </div>
+</header>
+<div class="police-container">
+    <aside class="police-sidebar">
+        <div class="sidebar-module"><div class="sidebar-title">案件归档中心</div>
+            <button class="sidebar-btn active" data-mod="archive" onclick="switchModule('archive')">📁 全部卷宗</button>
+            <button class="sidebar-btn" data-mod="finished" onclick="switchModule('finished')">✅ 已办结</button></div>
+        <div class="sidebar-module"><div class="sidebar-title">侦查模块</div>
+            <button class="sidebar-btn" data-mod="search" onclick="switchModule('search')">🔍 线索搜索</button>
+            <button class="sidebar-btn" data-mod="clues" onclick="switchModule('clues')">📋 已获线索</button>
+            <button class="sidebar-btn" data-mod="dialogue" onclick="switchModule('dialogue')">💬 讯问对话</button></div>
+        <div class="sidebar-module"><div class="sidebar-title">研判结案</div>
+            <button class="sidebar-btn" data-mod="quiz" onclick="switchModule('quiz')">📝 结案问答</button>
+            <button class="sidebar-btn" data-mod="report" onclick="switchModule('report')">📄 结案报告</button></div>
+        <div class="sidebar-module"><div class="sidebar-title">系统管理</div>
+            <button class="sidebar-btn" onclick="refreshLocalSave()">🔄 同步存档</button>
+            <button class="sidebar-btn" style="color:var(--police-red);" onclick="clearAllSave()">🗑️ 重置进度</button></div>
+    </aside>
+    <main class="police-workspace">
+        <div id="mod-archive" class="module active"><div class="work-card"><div class="card-title"><span>📂 刑侦归档库 · 破云/吞海 全案件</span><span style="font-size:12px;color:var(--police-gray);">点击卷宗进入侦查</span></div>
+            <div class="case-archive-grid" id="archiveGrid"></div></div></div>
+        <div id="mod-finished" class="module"><div class="work-card"><div class="card-title">✅ 办结归档</div><div id="finishedList" style="color:var(--police-gray);text-align:center;padding:40px 0;">暂无办结卷宗</div></div></div>
+        <div id="mod-search" class="module"><div class="work-card"><div class="card-title"><span>🔍 线索搜索 · 凭记忆检索</span><span id="searchProgress" style="font-size:13px;color:var(--police-gray);font-weight:normal;"></span></div>
+            <div class="jump-bar"><button class="jump-btn" onclick="switchModule('clues')">→ 已获线索</button><button class="jump-btn" onclick="switchModule('dialogue')">→ 讯问对话</button><button class="jump-btn" onclick="switchModule('quiz')">→ 结案问答</button></div>
+            <div id="initialInfoContainer"></div>
+            <div class="hint-text">💡 搜索物证、人物或地点。系统会提示该线索与哪些已知信息存在逻辑关联。</div>
+            <div class="search-container">
+                <div class="search-input-group">
+                    <input type="text" id="searchInput" placeholder="输入关键词..." onkeydown="if(event.key==='Enter') performSearch()">
+                    <select id="searchType"><option value="all">全部</option><option value="evd">物证</option><option value="person">人物</option><option value="place">地点</option></select>
+                    <button onclick="performSearch()">🔍 搜索</button>
+                </div>
+                <div id="searchResult" class="search-result">
+                    <div style="color:var(--police-gray);text-align:center;padding:16px 0;">输入关键词开始搜索</div>
+                </div>
+            </div>
+        </div></div>
+        <div id="mod-clues" class="module"><div class="work-card"><div class="card-title">📋 已获线索 <span id="clueCount" style="font-size:13px;color:var(--police-gray);font-weight:normal;"></span></div>
+            <div class="jump-bar"><button class="jump-btn" onclick="switchModule('search')">→ 搜索</button><button class="jump-btn" onclick="switchModule('dialogue')">→ 讯问对话</button><button class="jump-btn" onclick="switchModule('quiz')">→ 结案问答</button></div>
+            <div id="cluesEmpty" style="color:var(--police-gray);text-align:center;padding:40px 0;">尚未发现任何线索</div>
+            <div id="cluesList"></div>
+            <div class="progress-bar"><div class="progress-fill" id="clueProgressFill" style="width:0%"></div></div>
+            <div style="text-align:right;font-size:12px;color:var(--police-gray);" id="clueProgressText">0 / 0 线索已发现</div>
+        </div></div>
+        <div id="mod-dialogue" class="module"><div class="work-card"><div class="card-title">💬 讯问对话 · 出示物证对质 <span id="dialogueTitle" style="font-size:13px;color:var(--police-gray);font-weight:normal;"></span></div>
+            <div class="jump-bar"><button class="jump-btn" onclick="switchModule('search')">→ 搜索</button><button class="jump-btn" onclick="switchModule('clues')">→ 已获线索</button><button class="jump-btn" onclick="switchModule('quiz')">→ 结案问答</button></div>
+            <div id="dialogueEmpty" style="color:var(--police-gray);text-align:center;padding:40px 0;">请先搜索并记录人物线索</div>
+            <div id="dialoguePersonSelect" class="dialogue-person-select"></div>
+            <div id="dialogueContainer" class="dialogue-container" style="display:none;"></div>
+            <div id="dialogueInputArea" class="dialogue-input-area" style="display:none;">
+                <select id="dialogueEvdSelect"><option value="">— 选择物证 —</option></select>
+                <button onclick="sendDialogue()">📤 出示物证</button>
+            </div>
+            <div id="dialogueHint" class="dialogue-hint"></div>
+        </div></div>
+        <div id="mod-quiz" class="module"><div class="work-card"><div class="card-title">📝 结案问答 <span id="quizTitle" style="font-size:13px;color:var(--police-gray);font-weight:normal;"></span></div>
+            <div class="jump-bar"><button class="jump-btn" onclick="switchModule('search')">→ 搜索</button><button class="jump-btn" onclick="switchModule('clues')">→ 已获线索</button><button class="jump-btn" onclick="switchModule('dialogue')">→ 讯问对话</button></div>
+            <div id="quizEmpty" style="color:var(--police-gray);text-align:center;padding:40px 0;">完成全部调查后解锁</div>
+            <div id="quizContent"></div>
+            <div style="margin-top:16px;"><button class="police-btn" style="background:var(--police-green);color:#fff;border:none;padding:9px 20px;border-radius:4px;cursor:pointer;font-size:13px;font-weight:500;" id="submitQuizBtn" style="display:none;" onclick="submitQuiz()">📤 提交答案</button></div>
+        </div></div>
+        <div id="mod-report" class="module"><div class="work-card"><div class="card-title">📄 结案报告</div>
+            <div class="jump-bar"><button class="jump-btn" onclick="switchModule('quiz')">→ 结案问答</button></div>
+            <div id="reportEmpty" style="color:var(--police-gray);text-align:center;padding:40px 0;">完成问答后生成报告</div>
+            <div class="conclusion-box" id="finalReport"></div>
+        </div></div>
+    </main>
+</div>
+</div>
+
+<script>
+// ========== 登录逻辑 ==========
+var currentUser = '';
+
+function doLogin() {
+    var user = document.getElementById('loginUser').value.trim();
+    var pass = document.getElementById('loginPass').value.trim();
+    var errorEl = document.getElementById('loginError');
+    if(!user) { errorEl.textContent = '⚠️ 请输入警号或用户名'; return; }
+    if(pass !== '0626') { errorEl.textContent = '❌ 密码错误，请重试'; return; }
+    currentUser = user;
+    errorEl.textContent = '';
+    document.getElementById('loginOverlay').classList.add('hidden');
+    document.getElementById('mainSystem').style.display = 'block';
+    document.getElementById('userDisplay').textContent = user;
+    renderArchive();
+    updateProgress();
+    if(saveData.currentCase !== -1 && saveData.currentCase !== undefined) {
+        currentCID = saveData.currentCase;
+        currentCaseData = getCase(currentCID);
+    }
+}
+
+function doLogout() {
+    if(!confirm('确认退出系统？')) return;
+    document.getElementById('loginOverlay').classList.remove('hidden');
+    document.getElementById('mainSystem').style.display = 'none';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginError').textContent = '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('loginPass').addEventListener('keydown', function(e) {
+        if(e.key === 'Enter') doLogin();
+    });
+});
+
+// ========== 游戏数据 ==========
+var CASE_TOTAL = 7;
+var saveData = JSON.parse(localStorage.getItem('policeCaseArchiveSave')) || {
+    // 解锁顺序: 破云1→破云2→吞海1→吞海2→破云3→破云4→吞海3
+    unlock: [true,false,false,false,false,false,false],
+    clear: [],
+    currentCase: -1,
+    foundClues: [],
+    dialogueRecords: {},
+    quizAnswers: {}
+};
+var currentCID = -1;
+var currentCaseData = null;
+var currentDialoguePerson = null;
+
+// ========== 案件数据库 - 全案件（爆炸案移至破云第4案） ==========
+var caseDB = {
+
+    // ==================== 破云系列 (4案) ====================
+    // 破云第1案 - 建宁冷库冻尸案（原502案）
+    0: {
+        id:0, series:"破云", title:"建宁502冷库剧毒冻尸案", tag:"tag-poyun", tagName:"破云·入门",
+        desc:"破云开篇案件，冷库制毒窝点曝光，蓝金首次现世",
+        initialInfo: {
+            deathScene: "建宁城郊废弃冷库，低温环境，尸体呈冻僵状态。",
+            bodyCondition: "死者表面冻伤，但心肌组织存在异常毒素沉淀。手腕有约束淤青。",
+            keyFacts: "1.冷库温控系统被篡改；2.检修口发现胡伟胜二阶指纹；3.提取到蓝金制毒粉尘。"
+        },
+        evd: [
+            {id:"e1", name:"心肌蓝金毒素切片", desc:"毒素特异性沉淀于心肌纤维", detail:"法医毒理鉴定显示死因为蓝金毒杀，非冻死。", deduce:"表面冻伤但心肌有毒素→毒杀→搜索'胡伟胜'"},
+            {id:"e2", name:"冷库温控系统篡改日志", desc:"温度被锁定在制毒反应温区", detail:"电子取证显示，案发前一周温度被锁定在18-22℃。", deduce:"温控被篡改→冷库为制毒窝点→搜索'胡伟胜'"},
+            {id:"e3", name:"手腕约束淤青", desc:"对称性约束痕迹", detail:"形成时间早于死亡时间至少6小时，生前被捆绑控制。", deduce:"有约束痕迹→被强制控制→搜索'胡伟胜'"},
+            {id:"e4", name:"检修口二阶指纹", desc:"内层指纹为胡伟胜", detail:"检修口内侧分层指纹，内层指纹经比对确认为胡伟胜本人。", deduce:"指纹为胡伟胜→长期进出制毒区域→搜索'胡伟胜'"},
+            {id:"e5", name:"通风管道粉尘残留", desc:"含蓝金前体化合物的粉尘", detail:"粉尘含有高浓度蓝金前体化合物，可还原完整配方。", deduce:"粉尘含蓝金配方→该冷库为制毒窝点→搜索'岚山工厂'"}
+        ],
+        persons: [
+            {id:"p0", name:"胡伟胜", role:"冷库经营者", desc:"声称对尸体不知情，但检修口指纹暴露了其长期进出制毒区域的秘密。"},
+            {id:"p1", name:"严峫", role:"建宁刑侦副支队长", desc:"现场勘查发现检修口二阶指纹，对胡伟胜进行重点讯问。"}
+        ],
+        places: [{id:"l0", name:"建宁冷库", desc:"胡伟胜经营的废弃冷库，实为蓝金制毒窝点"}],
+        dialogueResponses: {
+            "p0": {"e1":"（脸色发白）心肌毒素...我真的不知道那是什么！","e2":"（额头冒汗）温控系统是自动调节的...","e4":"（低头搓手指）我...我只是进去检查设备..."},
+            "p1": {"e4":"（冷笑）二阶指纹？胡伟胜，你最好解释清楚。"}
+        },
+        defaultResponse:"（对方支支吾吾）这个...我不太清楚你在说什么...",
+        quiz:[
+            {q:"死者真实死因是什么？", options:["低温冻死","蓝金毒杀","窒息死亡","机械损伤"], correct:1},
+            {q:"胡伟胜在案件中扮演什么角色？", options:["无辜经营者","制毒窝点负责人","受害者","目击证人"], correct:1}
+        ],
+        report:{culprit:"胡伟胜（制毒窝点负责人）",motive:"维护制毒窝点秘密，掩盖蓝金生产活动",summary:"胡伟胜利用冷库掩护进行蓝金制毒。死者发现秘密被灭口，胡伟胜试图伪造冻死现场。心肌毒素切片和二阶指纹是定罪的核心证据。"}
+    },
+    // 破云第2案 - 619血衣仪式化绑架案
+    1: {
+        id:1, series:"破云", title:"619血衣仪式化绑架案", tag:"tag-poyun", tagName:"破云·进阶",
+        desc:"红心Q仪式复刻，江停命运复刻实验",
+        initialInfo: {
+            deathScene: "陵州居民楼（受害者步薇幸存）",
+            bodyCondition: "步薇被绑架，现场有仪式化血迹排布，无死亡。",
+            keyFacts: "1.现场有仪式化血迹排布；2.发现黑桃K手写暗码纸条；3.步薇肩痣为人工植入色素。"
+        },
+        evd: [
+            {id:"e6", name:"仪式化血迹排布", desc:"人工构图，非自然喷溅", detail:"红心Q仪式复刻，滴落角度人工校准。", deduce:"人工血迹→仪式化犯罪→搜索'黑桃K'"},
+            {id:"e7", name:"黑桃K暗码纸条", desc:"直属指令原件", detail:"确认幕后主导身份。", deduce:"暗码纸条→黑桃K指挥→搜索'黑桃K'"},
+            {id:"e8", name:"步薇与江停基因比对报告", desc:"面部基因重合87%", detail:"定向筛选依据。", deduce:"基因重合→酷似江停→搜索'步薇'"},
+            {id:"e9", name:"窗框车辆漆屑", desc:"锁定汪兴业车辆", detail:"漆屑与汪兴业车辆颜色和成分一致。", deduce:"漆屑→现场执行人→搜索'汪兴业'"},
+            {id:"e10", name:"肩痣人工植入色素", desc:"早年组织筛选烙印", detail:"肩痣为人工植入的色素，非天生。", deduce:"人工色素→组织筛选→搜索'黑桃K'"}
+        ],
+        persons: [
+            {id:"p2", name:"步薇", role:"绑架案受害者", desc:"被选为江停替身，外貌与江停高度相似。"},
+            {id:"p3", name:"汪兴业", role:"绑架执行人", desc:"受黑桃K指使实施绑架，现场漆屑锁定其车辆。"},
+            {id:"p4", name:"黑桃K", role:"跨国毒枭组织首脑", desc:"爆炸案幕后主使，红心Q为组织专属标记。"}
+        ],
+        places: [{id:"l1", name:"陵州居民楼", desc:"619血衣绑架案现场"}],
+        dialogueResponses: {
+            "p2": {"e6":"（颤抖）我不知道那些血迹是怎么来的...","e8":"（低声）有人告诉我，我像很久以前的人。","e10":"（摸肩膀）这颗痣从小就有..."},
+            "p3": {"e7":"（低头）我只是受人委托带人...","e9":"（承认）我的车确实去过那里..."}
+        },
+        defaultResponse:"（对方避开视线）这个...我不太清楚...",
+        quiz:[
+            {q:"绑架案的真正目的是什么？", options:["勒索赎金","红心Q仪式复刻实验","绑架报复","人口贩卖"], correct:1},
+            {q:"步薇被选中的原因是什么？", options:["随机绑架","外貌酷似江停","家族背景","经济条件"], correct:1}
+        ],
+        report:{culprit:"黑桃K指使，汪兴业执行",motive:"复刻红心Q仪式，对江停进行精神威慑",summary:"黑桃K通过筛选外貌酷似江停的步薇，复刻红心Q仪式，传递精神威慑信号。"}
+    },
+    // 破云第3案 - 118码头乌毒凶杀案
+    2: {
+        id:2, series:"破云", title:"118码头乌毒凶杀案", tag:"tag-poyun", tagName:"破云·进阶",
+        desc:"秦川立场拐点，毒链内讧投诚关键案",
+        initialInfo: {
+            deathScene: "建宁内河码头，死者被锐器高位压制刺杀。",
+            bodyCondition: "死者被锐器高位压制刺杀，创口规整。",
+            keyFacts: "1.现场发现97%高纯度乌毒结晶；2.码头监控被高层权限删除；3.现场发现43码定制皮鞋脚印。"
+        },
+        evd: [
+            {id:"e11", name:"97%高纯度乌毒结晶", desc:"跨境原生批次毒品", detail:"确认大型分销节点。", deduce:"高纯度乌毒→分销网络→搜索'秦川'"},
+            {id:"e12", name:"压制锐器创口", desc:"高位压制，预谋制服", detail:"创口形态排除街头斗殴。", deduce:"规整创口→预谋凶杀→搜索'秦川'"},
+            {id:"e13", name:"监控删除高层权限日志", desc:"高层权限操作", detail:"内网后台操作记录，掩盖在场人员行踪。", deduce:"监控被删→掩盖行踪→搜索'秦川'"},
+            {id:"e14", name:"43码定制皮鞋鞋印", desc:"纹路匹配秦川私人定制皮鞋", detail:"足迹3D建模与秦川私鞋完全一致。", deduce:"鞋印匹配→秦川在场→搜索'秦川'"}
+        ],
+        persons: [
+            {id:"p5", name:"秦川", role:"警方内线/双面人", desc:"现场鞋印完全吻合，监控被其权限删除。"}
+        ],
+        places: [{id:"l2", name:"建宁内河码头", desc:"乌毒凶杀案现场"}],
+        dialogueResponses: {
+            "p5": {"e11":"（眼神闪烁）我只是路过巡查...","e14":"（低头）我的鞋确实在那里..."}
+        },
+        defaultResponse:"（对方避开视线）这...我不好说。",
+        quiz:[
+            {q:"秦川在本案中的角色是什么？", options:["无辜目击者","毒链内讧共谋","警方卧底","受害者"], correct:1},
+            {q:"凶手真实目的是什么？", options:["抢劫财物","销毁分销账本","复仇杀人","毒品交易"], correct:1}
+        ],
+        report:{culprit:"分销骨干共谋，秦川提供掩护",motive:"毒链内部分赃不均，秦川借本案向黑桃K表忠心",summary:"秦川利用高层权限删除监控，为分销团伙内讧凶杀提供掩护，以此向黑桃K传递投诚信号。"}
+    },
+    // 破云第4案 - 恭州3·22特大缉毒爆炸案（原前置案移到此）
+    3: {
+        id:3, series:"破云", title:"恭州3·22特大缉毒爆炸案", tag:"tag-poyun", tagName:"破云·终章",
+        desc:"全书原点，江停职业生涯拐点，黑桃K首次布局构陷",
+        initialInfo: {
+            deathScene: "恭州城郊废弃化工厂，爆炸形成直径约15米的圆形爆坑。",
+            bodyCondition: "6具遗体碳化，其中一具佩戴警方制式装备残片。",
+            keyFacts: "1.爆炸时江停正在指挥缉毒行动；2.现场发现蓝金原液残留；3.爆炸前通讯系统异常中断。"
+        },
+        evd: [
+            {id:"e15", name:"双路电控起爆残片", desc:"双路回路设计，需要两路信号同时触发", detail:"两路信号触发时间差0.01秒，人为设置痕迹明显。", deduce:"爆炸威力巨大→军用级别炸药→搜索'RDX炸药'"},
+            {id:"e16", name:"蓝金原液灼烧残留", desc:"高温爆炸下形成的化学残留", detail:"质谱分析匹配岚山工厂初代蓝金配方。", deduce:"蓝金残留→制毒工厂关联→搜索'岚山工厂'"},
+            {id:"e17", name:"红心Q隐秘刻印", desc:"黑桃K专属组织仪式标记", detail:"墙体刻印与阿杰工具刃口完全吻合。", deduce:"黑桃K是毒枭首脑→专属标记→搜索'黑桃K'"},
+            {id:"e18", name:"起爆器外来指纹", desc:"起爆器外壳存在第三方指纹", detail:"指纹不属于江停或任何现场警务人员。", deduce:"第三方介入→境外势力→搜索'境外烟蒂'"},
+            {id:"e19", name:"碳化通讯存储卡", desc:"高温碳化但可部分复原数据", detail:"爆炸前10分钟卧底加密通讯，指挥链路异常。", deduce:"通讯异常中断→人为干扰→搜索'无线电干扰'"},
+            {id:"e20", name:"卧底遗骸衣物纤维", desc:"与失踪卧底DNA同源", detail:"DNA比对确认与失踪卧底完全同源。", deduce:"警方制式装备残片→有卧底牺牲→搜索'卧底警员'"},
+            {id:"e21", name:"军用RDX炸药成分", desc:"含军用级RDX炸药", detail:"爆炸残留物中检出RDX（环三亚甲基三硝胺）。", deduce:"爆炸威力巨大→炸药来源特殊→搜索'阿杰'"},
+            {id:"e22", name:"现场无线电干扰记录", desc:"爆炸前15分钟高强度干扰", detail:"通讯基站记录显示人为无线电干扰。", deduce:"通讯异常中断→人为屏蔽→搜索'技侦总队'"},
+            {id:"e23", name:"江停车载记录仪", desc:"爆炸前20分钟有8分钟数据空白", detail:"行车记录存在人为删除操作。", deduce:"江停被构陷→行踪被篡改→搜索'技侦总队'"},
+            {id:"e24", name:"境外人员烟蒂", desc:"DNA指向境外人员", detail:"与东南亚毒枭外勤数据库匹配。", deduce:"第三方介入→境外势力→搜索'黑桃K'"},
+            {id:"e25", name:"爆炸冲击波分析报告", desc:"定向爆破特征明显", detail:"冲击波衰减曲线显示能量呈定向分布。", deduce:"双路电控起爆→专业爆破→搜索'阿杰'"},
+            {id:"e26", name:"监控盲区记录", desc:"爆炸前8分钟统一关闭", detail:"关闭时间与爆炸时间精确同步。", deduce:"内部人员配合→监控被刻意关闭→搜索'技侦总队'"},
+            {id:"e27", name:"运输车辆轮胎印", desc:"与岚山工厂运输车辆匹配", detail:"轮胎纹路与岚山工厂车辆完全匹配。", deduce:"蓝金残留关联岚山工厂→运输链路→搜索'胡伟胜'"}
+        ],
+        persons: [
+            {id:"p6", name:"江停", role:"建宁刑侦支队长", desc:"爆炸现场指挥，被构陷的当事人。指挥权限被后台修改。"},
+            {id:"p1", name:"严峫", role:"建宁刑侦副支队长", desc:"江停的搭档，发现双路电控和红心Q标记。"},
+            {id:"p4", name:"黑桃K", role:"跨国毒枭组织首脑", desc:"爆炸案幕后主使，红心Q为组织专属标记。"},
+            {id:"p7", name:"阿杰", role:"黑桃K直属杀手", desc:"执行爆炸的核心成员，擅长定向爆破和改装。"},
+            {id:"p0", name:"胡伟胜", role:"冷库经营者", desc:"蓝金制毒窝点负责人，负责岚山工厂原料转运。"},
+            {id:"p8", name:"技侦总队", role:"技术侦查部门", desc:"物证检验鉴定，确认双路电控、蓝金残留等核心证据。"},
+            {id:"p9", name:"卧底警员", role:"现场卧底", desc:"爆炸中牺牲，存储卡记录了指挥链路被篡改的关键信息。"}
+        ],
+        places: [
+            {id:"l3", name:"恭州城郊废弃化工厂", desc:"爆炸发生地，直径15米爆坑"},
+            {id:"l4", name:"岚山工厂", desc:"黑桃K核心制毒基地，蓝金原液生产地"},
+            {id:"l0", name:"建宁冷库", desc:"胡伟胜经营，负责岚山工厂原料中转"},
+            {id:"l5", name:"建宁公安局内网机房", desc:"刑侦支队驻地，内网权限被异常调用"}
+        ],
+        dialogueResponses: {
+            "p6": {"e15":"（皱眉）双路电控...军用级别的。指挥权限被篡改了。","e17":"（神色凝重）红心Q...三年前未破案件也有类似刻印。","e18":"（坚定）指纹不是我的。我从未碰过起爆装置。","e19":"（沉默）卧底警员确实向我汇报过指挥链路异常。","e23":"（苦笑）车载记录仪被人动过手脚。","e26":"（眼神锐利）监控被关了？关键时间点全是空白。"},
+            "p1": {"e15":"（敲桌面）双路电控不可能是误触。","e17":"（摸下巴）红心Q指向性太强了。","e18":"（笃定）指纹证明有第三方介入。","e24":"（压低声音）境外烟蒂...跨国犯罪组织的影子。"},
+            "p4": {"e17":"（嘴角微扬）红心Q...命运的印记。","e21":"（冷笑）RDX炸药...你们能查到这步，确实有些本事。"},
+            "p7": {"e17":"（漫不经心）红心Q啊...我亲手刻的。","e21":"（嗤笑）RDX炸药来自境外，多重转手。","e25":"（耸肩）定向爆破是我擅长的。"},
+            "p0": {"e16":"（搓手，吞吞吐吐）蓝金残留...我确实帮岚山工厂转运过原料。","e27":"（低头）轮胎印？那是岚山工厂的运输车。"},
+            "p8": {"e15":"（推眼镜）双路电控军工级，时间差0.01秒。","e16":"（翻报告）蓝金残留与岚山配方匹配99.7%。","e20":"（严肃）衣物纤维DNA与失踪卧底同源。","e21":"（合文件夹）RDX炸药成分确认。"},
+            "p9": {"e19":"（通讯记录）'指挥链路出现异常访问，有人正在修改江队的指令权限。'"}
+        },
+        defaultResponse: "（对方沉默片刻）这与我了解的情况不太一样。",
+        quiz: [
+            {q:"本案的直接作案动机是什么？", options:["销毁蓝金原液切断溯源链路","报复公安缉毒行动","抢夺毒品市场","个人恩怨"], correct:0},
+            {q:"黑桃K组织的核心仪式标记是什么？", options:["黑桃A","红心Q","梅花K","方块J"], correct:1},
+            {q:"构陷江停的关键技术手段是什么？", options:["伪造爆炸物","篡改内网指挥权限","收买证人","销毁监控"], correct:1},
+            {q:"爆炸物中检测出的炸药属于什么类型？", options:["民用炸药","军用RDX炸药","自制炸药","化学实验品"], correct:1},
+            {q:"本案与哪起案件存在直接的物证关联？", options:["建宁冷库冻尸案","野人山画师案（吞海）","619绑架案","码头凶杀案"], correct:0}
+        ],
+        report: {
+            culprit:"黑桃K组织，直属外勤缉毒小队",
+            motive:"①销毁岚山工厂初代蓝金原液；②篡改指挥权限构陷江停；③灭口卧底；④红心Q仪式精神掌控",
+            summary:"本案系黑桃K组织精心策划的连环犯罪。通过双路电控爆炸装置、红心Q仪式标记、内网权限篡改等核心物证，完整还原了犯罪链条。"
+        }
+    },
+
+    // ==================== 吞海系列 (3案) ====================
+    // 吞海第1案 - 野人山画师卧底失联案
+    4: {
+        id:4, series:"吞海", title:"野人山画师卧底失联案", tag:"tag-tunhai", tagName:"吞海·前传",
+        desc:"吞海根源案件，吴雩灰色身份起源，公安内鬼溯源",
+        initialInfo: {
+            deathScene: "野人山雨林伏击旧址，十年风化痕迹。",
+            bodyCondition: "未发现遗体，现场遗留大量弹壳和血迹，画师被认为阵亡。",
+            keyFacts: "1.画师卧底坐标被泄露；2.公安内部档案被篡改为'阵亡'；3.现场发现境外制式狙击弹道。"
+        },
+        evd: [
+            {id:"t0", name:"密写情报残页", desc:"隐墨书写，记载毒网接头坐标", detail:"药剂还原后显示精准地理坐标，指向伏击区域。", deduce:"密写情报→情报泄露→搜索'林炡'"},
+            {id:"t1", name:"制式狙击弹道痕迹", desc:"境外毒团专属枪械", detail:"弹道分析显示子弹来自境外制式狙击步枪。", deduce:"境外弹道→境外伏击→搜索'黑桃K'"},
+            {id:"t2", name:"被篡改的卧底备案档案", desc:"高层权限伪造死亡记录", detail:"元数据鉴定显示，档案在伏击当日被修改为'阵亡'。", deduce:"档案被篡改→公安内鬼→搜索'林炡'"},
+            {id:"t3", name:"雨林风化弹壳", desc:"可复原枪械底标", detail:"弹壳底标与津海毒案弹壳属于同一军火批次。", deduce:"弹壳同源→野人山与津海毒案关联→搜索'步重华'"},
+            {id:"t4", name:"山地靴踩踏足迹", desc:"外勤专用靴底纹路", detail:"足迹与黑桃K外勤小队制式装备完全匹配。", deduce:"足迹匹配→黑桃K外勤参与→搜索'黑桃K'"},
+            {id:"t5", name:"吴雩逃生轨迹压痕", desc:"植被压痕显示逃生路径", detail:"移动特征与吴雩的体能数据高度吻合。", deduce:"逃生轨迹→吴雩幸存→搜索'吴雩'"}
+        ],
+        persons: [
+            {id:"p10", name:"吴雩", role:"野人山卧底画师", desc:"十年前失联，档案被篡改为阵亡。实际上幸存并被迫转入灰色地带。"},
+            {id:"p11", name:"步重华", role:"津海刑侦支队长", desc:"吴雩的联络人，长期调查野人山事件。"},
+            {id:"p12", name:"林炡", role:"网络技术专家", desc:"发现卧底档案被篡改的元数据痕迹。"}
+        ],
+        places: [
+            {id:"l6", name:"野人山雨林", desc:"画师卧底伏击失联地点"},
+            {id:"l7", name:"津海市公安局", desc:"步重华所在单位，画师档案保管处"}
+        ],
+        dialogueResponses: {
+            "p10": {"t0":"（声音沙哑）这份情报是我发出的最后一封密报...","t2":"（握拳）档案是被人刻意改成阵亡的。","t5":"（眼神复杂）那条逃生路径...我至今记得每一步。"},
+            "p11": {"t3":"（弹了弹弹壳）同一批次的弹壳，在津海毒案中又出现了。"},
+            "p12": {"t2":"（盯着屏幕）档案篡改日志的权限等级为省级，基层人员完全不具备操作资格。"}
+        },
+        defaultResponse:"（对方沉默）这与我了解的情况不符...",
+        quiz:[
+            {q:"画师卧底行动失败的直接原因是什么？", options:["行动失误","情报泄露","装备故障","天气原因"], correct:1},
+            {q:"谁的权限被用来篡改卧底档案？", options:["基层权限","省级权限","全国权限","外网权限"], correct:1},
+            {q:"本案与哪个犯罪组织直接相关？", options:["本地黑帮","境外毒团","走私团伙","恐怖组织"], correct:1}
+        ],
+        report:{culprit:"公安系统内部高层内鬼 + 黑桃K境外狙击小队",motive:"①猎杀画师；②篡改档案伪造死亡；③胁迫吴雩成为灰色卧底",summary:"内鬼泄露画师坐标，境外小队实施伏击，随后篡改档案掩盖真相。吴雩幸存但被迫进入灰色地带。"}
+    },
+    // 吞海第2案 - 津海毒案·蓝金分销链案
+    5: {
+        id:5, series:"吞海", title:"津海毒案·蓝金分销链案", tag:"tag-tunhai", tagName:"吞海·进阶",
+        desc:"吞海主线案件，蓝金毒品分销网络浮出水面",
+        initialInfo: {
+            deathScene: "津海市郊废弃仓库，多具尸体。",
+            bodyCondition: "部分死于枪击，部分死于蓝金过量中毒。",
+            keyFacts: "1.现场发现与野人山同批次弹壳；2.毒品包装与岚山工厂蓝金配方一致；3.交易记录涉及公安系统内部人员。"
+        },
+        evd: [
+            {id:"t6", name:"同批次弹壳", desc:"与野人山弹壳同源", detail:"弹壳底标与野人山伏击现场弹壳属于同一军火批次。", deduce:"弹壳同源→野人山与津海毒案关联→搜索'步重华'"},
+            {id:"t7", name:"蓝金毒品包装", desc:"与岚山工厂配方一致", detail:"毒品成分与岚山工厂蓝金配方完全匹配。", deduce:"配方一致→蓝金网络贯通多地→搜索'黑桃K'"},
+            {id:"t8", name:"交易记录", desc:"涉及公安系统内部人员", detail:"账本记录显示有公安系统人员参与分销分成。", deduce:"涉及公安人员→内鬼网络→搜索'林炡'"}
+        ],
+        persons: [
+            {id:"p11", name:"步重华", role:"津海刑侦支队长", desc:"发现弹壳与野人山案件的关联。"},
+            {id:"p10", name:"吴雩", role:"卧底画师", desc:"被胁迫参与调查，提供毒网内部情报。"},
+            {id:"p12", name:"林炡", role:"网络技术专家", desc:"电子取证发现交易记录中的公安人员代号。"}
+        ],
+        places: [{id:"l8", name:"津海市郊废弃仓库", desc:"毒品分销窝点"},{id:"l6", name:"野人山雨林", desc:"与本案弹壳关联"}],
+        dialogueResponses: {
+            "p11": {"t6":"（指证）同一批次的弹壳，十年前的野人山，现在的津海，这条线一直没断过。"},
+            "p10": {"t7":"（低声）这种包装我见过...是岚山工厂出厂的标志。"},
+            "p12": {"t8":"（推眼镜）交易记录里的代号...对应的是公安系统内部的职务级别。"}
+        },
+        defaultResponse:"（对方低声）这些事情...我不能说太多。",
+        quiz:[
+            {q:"津海毒案与野人山案件通过什么物证关联？", options:["DNA样本","弹壳批次","毒品配方","指纹"], correct:1},
+            {q:"蓝金毒品来源于哪里？", options:["本地制毒","岚山工厂","境外进口","实验室合成"], correct:1},
+            {q:"本案揭示了什么更深层次的问题？", options:["毒品泛滥","公安系统内鬼","跨境犯罪","资金洗钱"], correct:1}
+        ],
+        report:{culprit:"黑桃K蓝金分销网络 + 公安系统内鬼",motive:"建立覆盖多省的蓝金分销网络，通过贿赂公安人员获得保护伞",summary:"本案揭示了蓝金毒品从生产到分销的完整链条，暴露了公安系统内部存在内鬼协助毒网运营。"}
+    },
+    // 吞海第3案 - 岚山庄园终局围剿案
+    6: {
+        id:6, series:"吞海", title:"岚山庄园终局围剿案", tag:"tag-tunhai", tagName:"吞海·终章",
+        desc:"吞海终局之战，岚山庄园全面围剿",
+        initialInfo: {
+            deathScene: "岚山庄园，黑桃K核心据点，激烈交火。",
+            bodyCondition: "多名毒贩及外勤人员伤亡，黑桃K被击毙。",
+            keyFacts: "1.警方联合行动全面围剿岚山庄园；2.缴获大量蓝金成品及原料；3.黑桃K在交火中被击毙。"
+        },
+        evd: [
+            {id:"t9", name:"岚山庄园结构图", desc:"黑桃K核心据点平面图", detail:"显示地下制毒工厂、武器库、逃生通道等完整结构。", deduce:"联合围剿→需要据点情报→搜索'步重华'"},
+            {id:"t10", name:"蓝金成品及原料", desc:"大量蓝金毒品及前体原料", detail:"缴获蓝金成品数百公斤，原料数吨。", deduce:"大量毒品→核心制毒基地→搜索'黑桃K'"},
+            {id:"t11", name:"交火记录", desc:"警方与毒贩交火全程记录", detail:"记录显示黑桃K在交火中被击毙。", deduce:"交火记录→终局之战→搜索'步重华'"}
+        ],
+        persons: [
+            {id:"p11", name:"步重华", role:"津海刑侦支队长", desc:"联合行动指挥官之一，负责围剿岚山庄园。"},
+            {id:"p10", name:"吴雩", role:"卧底画师", desc:"提供岚山庄园内部情报，参与围剿行动。"},
+            {id:"p4", name:"黑桃K", role:"跨国毒枭首脑", desc:"在岚山庄园围剿中被击毙。"}
+        ],
+        places: [{id:"l9", name:"岚山庄园", desc:"黑桃K核心据点，终局之战发生地"}],
+        dialogueResponses: {
+            "p11": {"t9":"（展开地图）这是岚山庄园的结构图，地下三层，每一层都有重兵把守。","t11":"（神情严肃）交火持续了四小时，黑桃K在最后突围时被击毙。"},
+            "p10": {"t10":"（低声）这些蓝金...足够毁灭一座城市了。"}
+        },
+        defaultResponse:"（对方神色复杂）这是最后的战场了。",
+        quiz:[
+            {q:"岚山庄园围剿行动的性质是什么？", options:["常规缉毒行动","联合武装围剿","秘密潜入行动","谈判劝降"], correct:1},
+            {q:"黑桃K在围剿中的结局是什么？", options:["成功逃脱","被击毙","被捕受审","投降自首"], correct:1},
+            {q:"谁提供了岚山庄园的内部情报？", options:["步重华","吴雩","林炡","江停"], correct:1}
+        ],
+        report:{culprit:"黑桃K组织（已覆灭）",motive:"终结黑桃K长期经营的跨国毒品网络",summary:"警方联合行动对岚山庄园发起全面围剿，经过激烈交火击毙黑桃K，缴获大量蓝金毒品及原料。画师吴雩提供的内部情报是行动成功的关键。至此，黑桃K组织被彻底摧毁。"}
+    }
+};
+
+function getCase(id) { return caseDB[id] || caseDB[0]; }
+
+function saveProgress() {
+    localStorage.setItem('policeCaseArchiveSave', JSON.stringify(saveData));
+    updateProgress();
+}
+function updateProgress() {
+    document.getElementById('globalProgress').textContent = '进度：' + saveData.clear.length + '/7 办结';
+}
+
+function switchModule(modId) {
+    document.querySelectorAll('.module').forEach(function(m){ m.classList.remove('active'); });
+    var target = document.getElementById('mod-'+modId);
+    if(target) target.classList.add('active');
+    document.querySelectorAll('.sidebar-btn').forEach(function(b){ b.classList.remove('active'); });
+    var btn = document.querySelector('.sidebar-btn[data-mod="'+modId+'"]');
+    if(btn) btn.classList.add('active');
+    if(modId === 'archive') renderArchive();
+    if(modId === 'finished') renderFinished();
+    if(modId === 'search') renderSearch();
+    if(modId === 'clues') renderClues();
+    if(modId === 'dialogue') renderDialogue();
+    if(modId === 'quiz') renderQuiz();
+    if(modId === 'report') renderReport();
+}
+
+function renderArchive() {
+    var grid = document.getElementById('archiveGrid');
+    var html = '';
+    for(var key in caseDB) {
+        var c = caseDB[key];
+        var unlocked = saveData.unlock[key] || false;
+        var cleared = saveData.clear.indexOf(parseInt(key)) !== -1;
+        var isCurrent = (saveData.currentCase === parseInt(key));
+        var seriesBadge = c.series === '破云' ? 'badge-poyun' : 'badge-tunhai';
+        html += '<div class="archive-item '+(unlocked?'unlock':'lock')+'" onclick="'+(unlocked?'openCase('+key+')':'')+'" style="'+(unlocked?'':'cursor:not-allowed;')+'">';
+        html += '<span class="archive-tag '+c.tag+'">'+c.tagName+'</span>';
+        html += '<span class="series-badge '+seriesBadge+'">'+c.series+'</span>';
+        html += '<div style="font-weight:bold;font-size:14px;margin-top:4px;">'+c.title+'</div>';
+        html += '<div class="archive-desc">'+c.desc+'</div>';
+        if(cleared) html += '<div style="margin-top:6px;"><span class="badge-complete">✅ 已办结</span></div>';
+        if(isCurrent && !cleared) html += '<div style="margin-top:6px;"><span class="case-open-badge">🔍 侦查中</span></div>';
+        if(!unlocked) html += '<div style="margin-top:6px;color:var(--police-gray);font-size:11px;">🔒 需办结前置案件</div>';
+        html += '</div>';
+    }
+    grid.innerHTML = html;
+}
+
+function renderFinished() {
+    var container = document.getElementById('finishedList');
+    var cleared = saveData.clear;
+    if(cleared.length === 0) { container.innerHTML = '<div style="color:var(--police-gray);text-align:center;padding:40px 0;">暂无办结卷宗</div>'; return; }
+    var html = '';
+    cleared.forEach(function(id){
+        var c = getCase(id);
+        html += '<div style="border:1px solid var(--police-border);border-radius:6px;padding:14px;margin-bottom:10px;background:#f8fafc;">';
+        html += '<div style="font-weight:bold;">'+c.title+'</div>';
+        html += '<div style="font-size:12px;color:var(--police-gray);">'+c.desc+'</div>';
+        html += '<div style="font-size:12px;color:var(--police-green);margin-top:6px;">✅ 已办结 · 真凶：'+c.report.culprit+'</div>';
+        html += '</div>';
+    });
+    container.innerHTML = html;
+}
+
+function openCase(id) {
+    if(!saveData.unlock[id]) { alert('⚠️ 该卷宗尚未解锁，请先办结前置案件。'); return; }
+    saveData.currentCase = id;
+    currentCID = id;
+    currentCaseData = getCase(id);
+    if(!saveData.foundClues) saveData.foundClues = [];
+    if(!saveData.dialogueRecords) saveData.dialogueRecords = {};
+    saveProgress();
+    switchModule('search');
+    renderSearch();
+    renderClues();
+    renderDialogue();
+    renderQuiz();
+    renderReport();
+    document.querySelectorAll('.sidebar-btn').forEach(function(b){ b.classList.remove('active'); });
+    var btn = document.querySelector('.sidebar-btn[data-mod="search"]');
+    if(btn) btn.classList.add('active');
+}
+
+function renderSearch() {
+    var cid = saveData.currentCase;
+    var title = document.getElementById('searchProgress');
+    var container = document.getElementById('initialInfoContainer');
+    if(cid === -1 || cid === undefined) {
+        title.textContent = '请先打开卷宗';
+        container.innerHTML = '';
+        return;
+    }
+    var c = getCase(cid);
+    var found = saveData.foundClues || [];
+    var total = c.evd ? c.evd.length + c.persons.length + c.places.length : 0;
+    var seriesLabel = c.series || '';
+    title.textContent = '— ['+seriesLabel+'] '+c.title+' | 已发现 '+found.length+'/'+total+' 条线索';
+    if(c.initialInfo) {
+        container.innerHTML = '<div class="initial-info"><div class="label">🔴 案发现场基本情况</div>'+
+            '<div class="detail"><strong>死亡地点：</strong>'+c.initialInfo.deathScene+'</div>'+
+            '<div class="detail"><strong>尸体状况：</strong>'+c.initialInfo.bodyCondition+'</div>'+
+            '<div class="detail"><strong>关键事实：</strong>'+c.initialInfo.keyFacts+'</div>'+
+            '<div style="margin-top:8px;font-size:12px;color:var(--police-gray);">💡 根据以上信息推理关键词进行搜索。</div></div>';
+    }
+}
+
+function performSearch() {
+    var cid = saveData.currentCase;
+    if(cid === -1 || cid === undefined) { alert('请先打开卷宗'); return; }
+    var c = getCase(cid);
+    var input = document.getElementById('searchInput').value.trim();
+    var type = document.getElementById('searchType').value;
+    if(!input) { alert('请输入搜索关键词'); return; }
+    var resultDiv = document.getElementById('searchResult');
+    var found = false;
+    var html = '';
+    var matchedItems = [];
+    if(type === 'all' || type === 'evd') {
+        c.evd.forEach(function(e){
+            if(e.name.indexOf(input) !== -1 || input.indexOf(e.name) !== -1 || e.desc.indexOf(input) !== -1) {
+                found = true;
+                var alreadyFound = (saveData.foundClues || []).indexOf('e'+e.id) !== -1;
+                matchedItems.push({ type:'evd', id:'e'+e.id, name:e.name, desc:e.desc, detail:e.detail, deduce:e.deduce, alreadyFound:alreadyFound });
+            }
+        });
+    }
+    if(type === 'all' || type === 'person') {
+        c.persons.forEach(function(p){
+            if(p.name.indexOf(input) !== -1 || input.indexOf(p.name) !== -1 || p.role.indexOf(input) !== -1) {
+                found = true;
+                var alreadyFound = (saveData.foundClues || []).indexOf('p'+p.id) !== -1;
+                matchedItems.push({ type:'person', id:'p'+p.id, name:p.name, role:p.role, desc:p.desc, alreadyFound:alreadyFound });
+            }
+        });
+    }
+    if(type === 'all' || type === 'place') {
+        c.places.forEach(function(l){
+            if(l.name.indexOf(input) !== -1 || input.indexOf(l.name) !== -1) {
+                found = true;
+                var alreadyFound = (saveData.foundClues || []).indexOf('l'+l.id) !== -1;
+                matchedItems.push({ type:'place', id:'l'+l.id, name:l.name, desc:l.desc, alreadyFound:alreadyFound });
+            }
+        });
+    }
+    if(matchedItems.length > 0) {
+        matchedItems.forEach(function(item){
+            var tagHtml = '', detailHtml = '', deduceHtml = '';
+            if(item.type === 'evd') {
+                tagHtml = '<span class="tag tag-evd">🔬 物证</span>';
+                detailHtml = '<div style="font-size:13px;color:var(--police-gray);margin-top:4px;">'+item.desc+'</div><div style="font-size:12px;color:#4b5563;margin-top:4px;background:#f3f4f6;padding:6px 10px;border-radius:4px;">'+item.detail+'</div>';
+                if(item.deduce) deduceHtml = '<div class="deduction-hint"><span class="strong">🧠 推理路径：</span>'+item.deduce+'</div>';
+            } else if(item.type === 'person') {
+                tagHtml = '<span class="tag tag-person">👤 人物</span>';
+                detailHtml = '<div style="font-size:13px;color:var(--police-gray);margin-top:4px;">'+item.role+'</div><div style="font-size:12px;color:#4b5563;margin-top:4px;">'+item.desc+'</div>';
+            } else if(item.type === 'place') {
+                tagHtml = '<span class="tag tag-place">📍 地点</span>';
+                detailHtml = '<div style="font-size:13px;color:var(--police-gray);margin-top:4px;">'+item.desc+'</div>';
+            }
+            var btnHtml = !item.alreadyFound ? '<div style="margin-top:6px;"><button class="police-btn" style="padding:4px 14px;font-size:12px;" onclick="addClue(\''+item.id+'\')">➕ 记录线索</button></div>' : '<div style="color:var(--police-green);font-size:12px;margin-top:4px;">✅ 已记录</div>';
+            html += '<div class="result-item">'+tagHtml+' <span class="found">'+item.name+'</span> '+detailHtml+' '+deduceHtml+' '+btnHtml+'</div>';
+        });
+        resultDiv.innerHTML = html;
+    } else {
+        resultDiv.innerHTML = '<div class="not-found" style="text-align:center;padding:20px 0;">❌ 未找到与 "'+input+'" 相关的线索</div>';
+    }
+}
+
+function addClue(id) {
+    if(!saveData.foundClues) saveData.foundClues = [];
+    if(saveData.foundClues.indexOf(id) !== -1) return;
+    saveData.foundClues.push(id);
+    saveProgress();
+    renderSearch();
+    renderClues();
+    renderDialogue();
+    var cid = saveData.currentCase;
+    if(cid !== -1) {
+        var c = getCase(cid);
+        var total = c.evd ? c.evd.length + c.persons.length + c.places.length : 0;
+        if(saveData.foundClues.length >= total && total > 0) {
+            setTimeout(function(){
+                alert('🎉 所有线索已收集完毕！请前往「讯问对话」与涉案人员对质，然后进入「结案问答」。');
+            }, 300);
+        }
+    }
+}
+
+function renderClues() {
+    var cid = saveData.currentCase;
+    var empty = document.getElementById('cluesEmpty');
+    var list = document.getElementById('cluesList');
+    var count = document.getElementById('clueCount');
+    var progressFill = document.getElementById('clueProgressFill');
+    var progressText = document.getElementById('clueProgressText');
+    if(cid === -1 || cid === undefined) {
+        empty.style.display = 'block'; list.innerHTML = ''; count.textContent = '';
+        progressFill.style.width = '0%'; progressText.textContent = '0 / 0 线索已发现';
+        return;
+    }
+    var c = getCase(cid);
+    var found = saveData.foundClues || [];
+    var total = c.evd ? c.evd.length + c.persons.length + c.places.length : 0;
+    count.textContent = '('+found.length+'/'+total+')';
+    var pct = total > 0 ? (found.length/total)*100 : 0;
+    progressFill.style.width = pct + '%';
+    progressText.textContent = found.length + ' / ' + total + ' 线索已发现';
+    if(found.length === 0) {
+        empty.style.display = 'block'; list.innerHTML = ''; return;
+    }
+    empty.style.display = 'none';
+    var html = '<div class="clue-list">';
+    found.forEach(function(id){
+        var type = id[0];
+        var idx = id.substring(1);
+        var name = '';
+        if(type === 'e') { var e = c.evd.find(function(ev){ return ev.id === idx; }); if(e) name = '🔬 ' + e.name; }
+        else if(type === 'p') { var p = c.persons.find(function(pe){ return pe.id === idx; }); if(p) name = '👤 ' + p.name; }
+        else if(type === 'l') { var l = c.places.find(function(pl){ return pl.id === idx; }); if(l) name = '📍 ' + l.name; }
+        html += '<span class="clue-badge found">'+(name || id)+'</span>';
+    });
+    html += '</div>';
+    list.innerHTML = html;
+}
+
+function renderDialogue() {
+    var cid = saveData.currentCase;
+    var empty = document.getElementById('dialogueEmpty');
+    var personSelect = document.getElementById('dialoguePersonSelect');
+    var container = document.getElementById('dialogueContainer');
+    var inputArea = document.getElementById('dialogueInputArea');
+    var hint = document.getElementById('dialogueHint');
+    var title = document.getElementById('dialogueTitle');
+    if(cid === -1 || cid === undefined) {
+        empty.style.display = 'block';
+        personSelect.innerHTML = '';
+        container.style.display = 'none';
+        inputArea.style.display = 'none';
+        title.textContent = '';
+        return;
+    }
+    var c = getCase(cid);
+    var found = saveData.foundClues || [];
+    title.textContent = '— ' + c.title;
+    var unlockedPersons = c.persons.filter(function(p){ return found.indexOf('p'+p.id) !== -1; });
+    if(unlockedPersons.length === 0) {
+        empty.style.display = 'block';
+        personSelect.innerHTML = '<div style="color:var(--police-gray);">请先搜索并记录人物线索</div>';
+        container.style.display = 'none';
+        inputArea.style.display = 'none';
+        hint.textContent = '';
+        return;
+    }
+    empty.style.display = 'none';
+    var personHtml = '';
+    unlockedPersons.forEach(function(p){
+        var active = currentDialoguePerson === p.id ? 'active' : '';
+        personHtml += '<button class="person-btn '+active+'" onclick="selectDialoguePerson(\''+p.id+'\')">'+p.name+'（'+p.role+'）</button>';
+    });
+    personSelect.innerHTML = personHtml;
+    if(!currentDialoguePerson || !unlockedPersons.some(function(p){ return p.id === currentDialoguePerson; })) {
+        if(unlockedPersons.length > 0) {
+            currentDialoguePerson = unlockedPersons[0].id;
+            var firstBtn = personSelect.querySelector('.person-btn');
+            if(firstBtn) firstBtn.classList.add('active');
+        }
+    }
+    var person = c.persons.find(function(p){ return p.id === currentDialoguePerson; });
+    if(person) {
+        container.style.display = 'block';
+        inputArea.style.display = 'flex';
+        hint.textContent = '💬 讯问 '+person.name+'。选择物证出示。';
+        var recordKey = cid + '_' + currentDialoguePerson;
+        var history = saveData.dialogueRecords[recordKey] || [];
+        var dialogHtml = '';
+        history.forEach(function(msg){
+            var cls = msg.speaker === 'player' ? 'player' : 'npc';
+            var speakerLabel = msg.speaker === 'player' ? '👤 你' : '👤 '+person.name;
+            dialogHtml += '<div class="dialogue-msg '+cls+'"><div class="speaker">'+speakerLabel+'</div><div class="text">'+msg.text+'</div>';
+            if(msg.evdRef) dialogHtml += '<div class="evd-ref">📎 出示物证：'+msg.evdRef+'</div>';
+            dialogHtml += '</div>';
+        });
+        if(history.length === 0) {
+            dialogHtml = '<div style="text-align:center;color:var(--police-gray);padding:20px 0;">选择物证开始讯问...</div>';
+        }
+        container.innerHTML = dialogHtml;
+        container.scrollTop = container.scrollHeight;
+        var evdSelect = document.getElementById('dialogueEvdSelect');
+        var availableEvds = found.filter(function(id){ return id[0] === 'e'; });
+        var options = '<option value="">— 选择物证 —</option>';
+        availableEvds.forEach(function(id){
+            var e = c.evd.find(function(ev){ return 'e'+ev.id === id; });
+            if(e) {
+                var used = history.some(function(msg){ return msg.evdRef === e.name; });
+                options += '<option value="'+id+'" '+(used?'disabled style="color:gray;"':'')+'>'+(used?'✅已用 ':'')+e.name+'</option>';
+            }
+        });
+        evdSelect.innerHTML = options;
+        var allEvds = found.filter(function(id){ return id[0] === 'e'; });
+        var usedEvds = history.filter(function(msg){ return msg.evdRef; }).map(function(msg){
+            var e = c.evd.find(function(ev){ return ev.name === msg.evdRef; });
+            return e ? 'e'+e.id : null;
+        }).filter(function(id){ return id !== null; });
+        var allUsed = allEvds.every(function(id){ return usedEvds.indexOf(id) !== -1; });
+        if(allUsed && allEvds.length > 0) {
+            hint.textContent = '✅ 所有物证已出示！请前往「结案问答」。';
+        }
+    } else {
+        container.style.display = 'none';
+        inputArea.style.display = 'none';
+    }
+}
+
+function selectDialoguePerson(personId) {
+    currentDialoguePerson = personId;
+    renderDialogue();
+}
+
+function sendDialogue() {
+    var cid = saveData.currentCase;
+    if(cid === -1) { alert('请先打开卷宗'); return; }
+    var c = getCase(cid);
+    var evdSelect = document.getElementById('dialogueEvdSelect');
+    var evdId = evdSelect.value;
+    if(!evdId) { alert('请选择物证'); return; }
+    var person = c.persons.find(function(p){ return p.id === currentDialoguePerson; });
+    if(!person) { alert('请选择对话对象'); return; }
+    var evd = c.evd.find(function(e){ return 'e'+e.id === evdId; });
+    if(!evd) { alert('物证不存在'); return; }
+    var recordKey = cid + '_' + currentDialoguePerson;
+    if(!saveData.dialogueRecords) saveData.dialogueRecords = {};
+    if(!saveData.dialogueRecords[recordKey]) saveData.dialogueRecords[recordKey] = [];
+    if(saveData.dialogueRecords[recordKey].some(function(msg){ return msg.evdRef === evd.name; })) {
+        alert('该物证已出示过。');
+        return;
+    }
+    var responses = c.dialogueResponses || {};
+    var personResponses = responses[currentDialoguePerson] || {};
+    var reply = personResponses[evdId] || c.defaultResponse || '（对方沉默）';
+    saveData.dialogueRecords[recordKey].push({ speaker: 'player', text: '我出示了「'+evd.name+'」', evdRef: evd.name });
+    saveData.dialogueRecords[recordKey].push({ speaker: 'npc', text: reply, evdRef: null });
+    saveProgress();
+    renderDialogue();
+    var found = saveData.foundClues || [];
+    var allEvds = found.filter(function(id){ return id[0] === 'e'; });
+    var usedEvds = saveData.dialogueRecords[recordKey].filter(function(msg){ return msg.evdRef; }).map(function(msg){
+        var e = c.evd.find(function(ev){ return ev.name === msg.evdRef; });
+        return e ? 'e'+e.id : null;
+    }).filter(function(id){ return id !== null; });
+    var allUsed = allEvds.every(function(id){ return usedEvds.indexOf(id) !== -1; });
+    if(allUsed && allEvds.length > 0) {
+        setTimeout(function(){
+            alert('🎉 所有物证已出示完毕！请前往「结案问答」模块。');
+        }, 500);
+    }
+}
+
+function renderQuiz() {
+    var cid = saveData.currentCase;
+    var empty = document.getElementById('quizEmpty');
+    var content = document.getElementById('quizContent');
+    var title = document.getElementById('quizTitle');
+    var submitBtn = document.getElementById('submitQuizBtn');
+    if(cid === -1 || cid === undefined) {
+        empty.style.display = 'block'; content.innerHTML = ''; title.textContent = ''; submitBtn.style.display = 'none';
+        return;
+    }
+    var c = getCase(cid);
+    var found = saveData.foundClues || [];
+    var total = c.evd ? c.evd.length : 0;
+    title.textContent = '— '+c.title;
+    var person = c.persons.find(function(p){ return found.indexOf('p'+p.id) !== -1; });
+    var recordKey = person ? cid + '_' + person.id : '';
+    var history = saveData.dialogueRecords[recordKey] || [];
+    var usedEvds = history.filter(function(msg){ return msg.evdRef; }).map(function(msg){ return msg.evdRef; });
+    var allEvdNames = c.evd.map(function(e){ return e.name; });
+    var allUsed = allEvdNames.every(function(name){ return usedEvds.indexOf(name) !== -1; });
+    if(found.length === 0 || !allUsed) {
+        empty.style.display = 'block';
+        content.innerHTML = '';
+        submitBtn.style.display = 'none';
+        return;
+    }
+    empty.style.display = 'none';
+    submitBtn.style.display = 'block';
+    if(!saveData.quizAnswers) saveData.quizAnswers = {};
+    if(!saveData.quizAnswers[cid]) saveData.quizAnswers[cid] = {};
+    var answers = saveData.quizAnswers[cid] || {};
+    var html = '<div style="margin-bottom:12px;color:var(--police-gray);">📋 根据线索和笔录回答以下问题：</div>';
+    c.quiz.forEach(function(q, idx){
+        html += '<div style="margin:16px 0;padding:14px;background:#f8fafc;border-radius:6px;"><div style="font-weight:bold;margin-bottom:8px;">'+(idx+1)+'. '+q.q+'</div>';
+        q.options.forEach(function(opt, oi){
+            var selected = answers[idx] === oi;
+            var isCorrect = q.correct === oi;
+            var cls = 'quiz-option';
+            if(selected && isCorrect) cls += ' correct';
+            else if(selected && !isCorrect) cls += ' wrong';
+            else if(selected) cls += ' selected';
+            html += '<div class="'+cls+'" onclick="selectQuizAnswer('+cid+','+idx+','+oi+')">'+String.fromCharCode(65+oi)+'. '+opt+(selected && isCorrect ? ' ✅' : '')+(selected && !isCorrect ? ' ❌' : '')+'</div>';
+        });
+        html += '</div>';
+    });
+    content.innerHTML = html;
+}
+
+function selectQuizAnswer(cid, qIdx, optIdx) {
+    if(!saveData.quizAnswers) saveData.quizAnswers = {};
+    if(!saveData.quizAnswers[cid]) saveData.quizAnswers[cid] = {};
+    saveData.quizAnswers[cid][qIdx] = optIdx;
+    saveProgress();
+    renderQuiz();
+}
+
+function submitQuiz() {
+    var cid = saveData.currentCase;
+    if(cid === -1) { alert('请先打开卷宗'); return; }
+    var c = getCase(cid);
+    var answers = saveData.quizAnswers[cid] || {};
+    var correct = 0;
+    c.quiz.forEach(function(q, idx){
+        if(answers[idx] === q.correct) correct++;
+    });
+    if(correct < c.quiz.length) {
+        alert('❌ 回答错误 '+(c.quiz.length - correct)+' 题，请重新检查线索。');
+        return;
+    }
+    if(saveData.clear.indexOf(cid) !== -1) { alert('该案件已办结。'); return; }
+    saveData.clear.push(cid);
+    if(parseInt(cid) + 1 < CASE_TOTAL) saveData.unlock[parseInt(cid) + 1] = true;
+    saveProgress();
+    alert('🎉 所有问题回答正确！结案报告已生成。');
+    switchModule('report');
+    renderReport();
+}
+
+function renderReport() {
+    var cid = saveData.currentCase;
+    var empty = document.getElementById('reportEmpty');
+    var reportDiv = document.getElementById('finalReport');
+    if(cid === -1 || cid === undefined) {
+        empty.style.display = 'block'; reportDiv.classList.remove('show'); reportDiv.innerHTML = '';
+        return;
+    }
+    var c = getCase(cid);
+    if(saveData.clear.indexOf(cid) === -1) {
+        empty.style.display = 'block'; reportDiv.classList.remove('show'); reportDiv.innerHTML = '';
+        return;
+    }
+    empty.style.display = 'none';
+    reportDiv.className = 'conclusion-box show';
+    var r = c.report;
+    reportDiv.innerHTML = '<div style="font-weight:bold;font-size:18px;color:var(--police-green);margin-bottom:12px;">📄 结案报告</div>'+
+        '<div style="border-bottom:1px dashed var(--police-border);padding-bottom:12px;margin-bottom:12px;"><div style="font-size:15px;font-weight:bold;">'+c.title+'</div></div>'+
+        '<div style="margin-bottom:10px;"><strong>👤 真凶：</strong>'+r.culprit+'</div>'+
+        '<div style="margin-bottom:10px;"><strong>🎯 作案动机：</strong>'+r.motive+'</div>'+
+        '<div style="background:var(--police-code);border:1px solid var(--police-border);border-radius:4px;padding:14px;margin-top:10px;"><strong>📋 案件综述：</strong><div style="margin-top:6px;line-height:1.8;">'+r.summary+'</div></div>'+
+        '<div style="margin-top:14px;color:var(--police-green);font-weight:bold;font-size:15px;">🎉 卷宗已办结归档！'+(parseInt(cid)+1 < CASE_TOTAL ? '下一卷宗已解锁。' : '全部案件已办结！')+'</div>';
+    renderArchive();
+    updateProgress();
+}
+
+function refreshLocalSave() {
+    saveData = JSON.parse(localStorage.getItem('policeCaseArchiveSave')) || saveData;
+    currentCID = saveData.currentCase;
+    currentCaseData = currentCID !== -1 ? getCase(currentCID) : null;
+    renderArchive(); renderFinished(); renderSearch(); renderClues(); renderDialogue(); renderQuiz(); renderReport();
+    updateProgress();
+    alert('✅ 已同步本地存档。');
+}
+
+function clearAllSave() {
+    if(!confirm('⚠️ 确定重置全部办案进度？此操作不可撤销！')) return;
+    localStorage.removeItem('policeCaseArchiveSave');
+    saveData = { unlock: [true,false,false,false,false,false,false], clear: [], currentCase: -1, foundClues: [], dialogueRecords: {}, quizAnswers: {} };
+    currentCID = -1; currentCaseData = null; currentDialoguePerson = null;
+    renderArchive(); renderFinished(); renderSearch(); renderClues(); renderDialogue(); renderQuiz(); renderReport();
+    updateProgress();
+    alert('已重置全部进度。');
+}
+
+// ===== 初始化 =====
+renderArchive();
+updateProgress();
+if(saveData.currentCase !== -1 && saveData.currentCase !== undefined) {
+    currentCID = saveData.currentCase;
+    currentCaseData = getCase(currentCID);
+}
+</script>
+</body>
+</html>
